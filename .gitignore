@@ -1,0 +1,7 @@
+# Binarios
+fitmarket
+*.exe
+
+# Editor
+.vscode/
+.idea/

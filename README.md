@@ -61,6 +61,8 @@ definidas, como base para su evolución hacia una aplicación web.
 | Suplementos alimenticios           |  suplementos                         | Proteínas, creatina, pre-entrenos, vitaminas. |
 | Carrito de compras                 |  carrito                             | Productos que el cliente va a comprar (ropa, accesorios y suplementos). |
 | Suscripciones                      |  suscripciones                       | Membresías del gimnasio. |
+| 
+
 
 ### Funciones principales
 

@@ -25,7 +25,7 @@ import (
 // métodos cumple la interfaz automáticamente. Artículos y suplementos
 // los tienen (heredados de catalogo.Producto), así que el carrito puede
 // guardar ambos sin conocer sus paquetes. A esto se le llama polimorfismo:
-// el carrito trata igual a una camiseta y a una proteína.
+
 type Vendible interface {
 	Codigo() string
 	Nombre() string

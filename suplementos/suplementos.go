@@ -1,213 +1,273 @@
-// Package suplementos maneja los suplementos alimenticios de la tienda:
-// proteínas, creatina, pre-entrenos, vitaminas y aminoácidos.
+// Package suscripciones maneja las membresías del gimnasio:
+// alta, consulta, renovación, cambio de plan y cancelación.
+//
+// Interfaz de este paquete:
+//   - Plan: lo que debe ofrecer cualquier tipo de membresía.
+//     La cumplen PlanMensual y PlanAnual.
 //
 // Clases (structs) de este paquete:
-//   - Suplemento: incrusta a catalogo.Producto y agrega tipo, sabor y
-//     fecha de vencimiento. Un suplemento vencido no se puede vender.
-//   - Inventario: guarda los suplementos y permite buscarlos, listarlos
-//     por tipo y detectar los que están por vencer.
-package suplementos
+//   - PlanMensual y PlanAnual: los tipos de membresía.
+//   - Suscripcion: la membresía de un cliente.
+//   - Gestor: administra las suscripciones y las cobra con el paquete pagos.
+package suscripciones
 
 import (
 	"errors"
 	"fmt"
-	"sort"
 	"strings"
 	"time"
 
-	"sistema-de-e-commerce/catalogo" // se reutiliza la clase base Producto
+	"sistema-de-e-commerce/pagos"
 )
-
-// FormatoFecha indica cómo se escriben las fechas: año-mes-día.
-// En Go el formato se describe con la fecha de referencia 2006-01-02.
-const FormatoFecha = "2006-01-02"
 
 // Errores del paquete.
 var (
-	ErrTipoInvalido           = errors.New("tipo no válido (proteina, creatina, preentreno, vitaminas, aminoacidos)")
-	ErrFechaInvalida          = errors.New("la fecha debe tener el formato AAAA-MM-DD")
-	ErrVencido                = errors.New("el suplemento está vencido y no se puede vender")
-	ErrSuplementoExiste       = errors.New("ya existe un suplemento con ese código")
-	ErrSuplementoNoEncontrado = errors.New("suplemento no encontrado")
+	ErrPlanInvalido         = errors.New("plan no válido (mensual, anual)")
+	ErrPlanNulo             = errors.New("debe elegir un plan")
+	ErrCajaNula             = errors.New("el gestor de suscripciones necesita una caja de pagos")
+	ErrMismoPlan            = errors.New("la suscripción ya tiene ese plan")
+	ErrSuscripcionActiva    = errors.New("el cliente ya tiene una suscripción activa")
+	ErrSuscripcionCancelada = errors.New("la suscripción está cancelada")
+	ErrSinSuscripcion       = errors.New("el cliente no tiene suscripción")
 )
 
-// tiposValidos funciona como un conjunto de los tipos permitidos.
-var tiposValidos = map[string]bool{
-	"proteina": true, "creatina": true, "preentreno": true, "vitaminas": true, "aminoacidos": true,
+// =====================================================================
+// INTERFAZ Plan y sus implementaciones
+// =====================================================================
+
+// Plan es la interfaz de los tipos de membresía. Suscripcion trabaja
+// con un Plan sin saber si es mensual o anual. Para agregar un plan
+// trimestral bastaría con crear otro struct con estos tres métodos.
+type Plan interface {
+	Nombre() string
+	Precio() float64
+	DuracionMeses() int
+}
+
+// PlanMensual es la membresía de un mes.
+type PlanMensual struct{}
+
+// Nombre devuelve "mensual".
+func (PlanMensual) Nombre() string { return "mensual" }
+
+// Precio devuelve el valor del plan mensual.
+func (PlanMensual) Precio() float64 { return 35.00 }
+
+// DuracionMeses devuelve 1.
+func (PlanMensual) DuracionMeses() int { return 1 }
+
+// PlanAnual es la membresía de doce meses, con precio preferencial.
+type PlanAnual struct{}
+
+// Nombre devuelve "anual".
+func (PlanAnual) Nombre() string { return "anual" }
+
+// Precio devuelve el valor del plan anual (equivale a 10 meses).
+func (PlanAnual) Precio() float64 { return 350.00 }
+
+// DuracionMeses devuelve 12.
+func (PlanAnual) DuracionMeses() int { return 12 }
+
+// PlanesDisponibles devuelve la lista de planes que ofrece el gimnasio.
+func PlanesDisponibles() []Plan {
+	return []Plan{PlanMensual{}, PlanAnual{}}
+}
+
+// PlanPorNombre convierte un texto ("mensual" o "anual") en su Plan.
+func PlanPorNombre(nombre string) (Plan, error) {
+	switch strings.ToLower(strings.TrimSpace(nombre)) {
+	case "mensual":
+		return PlanMensual{}, nil
+	case "anual":
+		return PlanAnual{}, nil
+	default:
+		return nil, fmt.Errorf("%w: %q", ErrPlanInvalido, nombre)
+	}
 }
 
 // =====================================================================
-// CLASE Suplemento (incrusta a catalogo.Producto)
+// CLASE Suscripcion
 // =====================================================================
 
-// Suplemento es un producto alimenticio. Al incrustar catalogo.Producto
-// recibe código, nombre, precio, stock y sus métodos. Además tiene tipo,
-// sabor y fecha de vencimiento, y cambia el comportamiento de HayStock y
-// DescontarStock para no vender productos vencidos.
-type Suplemento struct {
-	catalogo.Producto
-	tipo  string    // proteina, creatina, preentreno, vitaminas o aminoacidos
-	sabor string    // chocolate, vainilla, natural...
-	vence time.Time // fecha de vencimiento
-}
-
-// NuevoSuplemento crea un suplemento. vence se escribe como AAAA-MM-DD.
-func NuevoSuplemento(codigo, nombre, tipo, sabor string, precio float64, cantidad int, vence string) (*Suplemento, error) {
-	base, err := catalogo.NuevoProducto(codigo, nombre, precio, cantidad)
-	if err != nil {
-		return nil, err
-	}
-	s := &Suplemento{Producto: *base}
-	if err := s.SetTipo(tipo); err != nil {
-		return nil, err
-	}
-	s.SetSabor(sabor)
-	if err := s.SetVence(vence); err != nil {
-		return nil, err
-	}
-	return s, nil
+// Suscripcion es la membresía de un cliente.
+type Suscripcion struct {
+	cedula    string
+	plan      Plan
+	inicio    time.Time
+	vence     time.Time
+	cancelada bool
 }
 
 // ---------- Getters ----------
 
-// Tipo devuelve el tipo de suplemento.
-func (s Suplemento) Tipo() string { return s.tipo }
+// Cedula devuelve la cédula del socio.
+func (s Suscripcion) Cedula() string { return s.cedula }
 
-// Sabor devuelve el sabor.
-func (s Suplemento) Sabor() string { return s.sabor }
+// Plan devuelve el plan contratado.
+func (s Suscripcion) Plan() Plan { return s.plan }
+
+// Inicio devuelve la fecha de alta.
+func (s Suscripcion) Inicio() time.Time { return s.inicio }
 
 // Vence devuelve la fecha de vencimiento.
-func (s Suplemento) Vence() time.Time { return s.vence }
+func (s Suscripcion) Vence() time.Time { return s.vence }
 
-// ---------- Setters ----------
+// Cancelada indica si la membresía fue dada de baja.
+func (s Suscripcion) Cancelada() bool { return s.cancelada }
 
-// SetTipo cambia el tipo; solo acepta los tipos válidos.
-func (s *Suplemento) SetTipo(tipo string) error {
-	tipo = strings.ToLower(strings.TrimSpace(tipo))
-	if !tiposValidos[tipo] {
-		return ErrTipoInvalido
+// ---------- Setter ----------
+
+// SetPlan cambia el plan para el siguiente periodo. Valida que exista un
+// plan, que sea distinto al actual y que la suscripción no esté cancelada.
+func (s *Suscripcion) SetPlan(p Plan) error {
+	if p == nil {
+		return ErrPlanNulo
 	}
-	s.tipo = tipo
+	if s.cancelada {
+		return ErrSuscripcionCancelada
+	}
+	if p.Nombre() == s.plan.Nombre() {
+		return ErrMismoPlan
+	}
+	s.plan = p
 	return nil
 }
 
-// SetSabor cambia el sabor. Si llega vacío se guarda "natural",
-// por eso este setter no necesita devolver error.
-func (s *Suplemento) SetSabor(sabor string) {
-	sabor = strings.TrimSpace(sabor)
-	if sabor == "" {
-		sabor = "natural"
-	}
-	s.sabor = sabor
+// ---------- Comportamiento ----------
+
+// EstaActiva indica si la membresía no está cancelada y aún no vence.
+func (s Suscripcion) EstaActiva() bool {
+	return !s.cancelada && time.Now().Before(s.vence)
 }
 
-// SetVence convierte el texto AAAA-MM-DD en fecha. time.Parse devuelve
-// un error si el texto no tiene ese formato; en ese caso no se cambia nada.
-func (s *Suplemento) SetVence(fecha string) error {
-	f, err := time.Parse(FormatoFecha, strings.TrimSpace(fecha))
-	if err != nil {
-		return fmt.Errorf("%w: %q", ErrFechaInvalida, fecha)
+// DiasRestantes calcula cuántos días faltan para el vencimiento.
+func (s Suscripcion) DiasRestantes() int {
+	if !s.EstaActiva() {
+		return 0
 	}
-	s.vence = f
-	return nil
+	return int(time.Until(s.vence).Hours() / 24)
 }
 
-// ---------- Comportamiento propio ----------
-
-// EstaVencido indica si la fecha de vencimiento ya pasó.
-func (s Suplemento) EstaVencido() bool { return time.Now().After(s.vence) }
-
-// HayStock "reemplaza" al método del Producto incrustado: además de
-// revisar las unidades, revisa que el suplemento no esté vencido.
-// s.Producto.HayStock llama al método original de la clase base.
-func (s Suplemento) HayStock(cantidad int) bool {
-	return !s.EstaVencido() && s.Producto.HayStock(cantidad)
+// Estado devuelve "activa", "vencida" o "cancelada".
+func (s Suscripcion) Estado() string {
+	switch {
+	case s.cancelada:
+		return "cancelada"
+	case s.EstaActiva():
+		return "activa"
+	default:
+		return "vencida"
+	}
 }
 
-// DescontarStock también se reemplaza: primero revisa el vencimiento y,
-// si todo está bien, delega en el método de la clase base.
-func (s *Suplemento) DescontarStock(cantidad int) error {
-	if s.EstaVencido() {
-		return fmt.Errorf("%w: %s", ErrVencido, s.Nombre())
+// extender suma un periodo del plan. Si ya venció, el nuevo periodo
+// empieza hoy; si sigue activa, se suma al final del periodo actual.
+func (s *Suscripcion) extender() {
+	base := s.vence
+	if base.Before(time.Now()) {
+		base = time.Now()
 	}
-	return s.Producto.DescontarStock(cantidad)
+	s.vence = base.AddDate(0, s.plan.DuracionMeses(), 0) // suma meses a la fecha
 }
 
-// String muestra el suplemento en una línea.
-func (s Suplemento) String() string {
-	estado := ""
-	if s.EstaVencido() {
-		estado = "  [VENCIDO]"
-	}
-	return fmt.Sprintf("%-5s %-26s %-11s %-13s $%7.2f  stock: %-3d vence: %s%s",
-		s.Codigo(), s.Nombre(), s.tipo, s.sabor, s.Precio(), s.Stock(), s.vence.Format(FormatoFecha), estado)
+// String muestra la suscripción en una línea.
+func (s Suscripcion) String() string {
+	return fmt.Sprintf("Plan %s ($%.2f) | inicio %s | vence %s | %s | %d días restantes",
+		s.plan.Nombre(), s.plan.Precio(), s.inicio.Format("2006-01-02"), s.vence.Format("2006-01-02"), s.Estado(), s.DiasRestantes())
 }
 
 // =====================================================================
-// CLASE Inventario
+// CLASE Gestor
 // =====================================================================
 
-// Inventario guarda todos los suplementos, usando el código como clave.
-type Inventario struct {
-	suplementos map[string]*Suplemento
+// Gestor administra las suscripciones, indexadas por cédula, y cobra cada
+// alta o renovación con la Caja del paquete pagos.
+type Gestor struct {
+	suscripciones map[string]*Suscripcion
+	caja          *pagos.Caja
 }
 
-// NuevoInventario crea un inventario vacío.
-func NuevoInventario() *Inventario {
-	return &Inventario{suplementos: make(map[string]*Suplemento)}
+// NuevoGestor crea un gestor que cobra con la caja indicada.
+func NuevoGestor(caja *pagos.Caja) (*Gestor, error) {
+	if caja == nil {
+		return nil, ErrCajaNula
+	}
+	return &Gestor{suscripciones: make(map[string]*Suscripcion), caja: caja}, nil
 }
 
-// AgregarSuplemento crea un suplemento y lo guarda; no permite códigos repetidos.
-func (inv *Inventario) AgregarSuplemento(codigo, nombre, tipo, sabor string, precio float64, cantidad int, vence string) (*Suplemento, error) {
-	nuevo, err := NuevoSuplemento(codigo, nombre, tipo, sabor, precio, cantidad, vence)
+// Suscribir cobra el plan y crea la membresía del cliente.
+// Primero se valida todo lo que no cuesta dinero y al final se cobra;
+// así nunca se cobra a alguien a quien luego no se le crea la membresía.
+// Si el cliente tenía una suscripción vencida o cancelada, se reemplaza.
+func (g *Gestor) Suscribir(cedula string, plan Plan, metodo pagos.MetodoPago) (*Suscripcion, *pagos.Pago, error) {
+	if plan == nil {
+		return nil, nil, ErrPlanNulo
+	}
+	if g.EsSocioActivo(cedula) {
+		return nil, nil, ErrSuscripcionActiva
+	}
+	pago, err := g.caja.ProcesarPago(cedula, "membresía "+plan.Nombre(), plan.Precio(), metodo)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	if _, existe := inv.suplementos[nuevo.Codigo()]; existe {
-		return nil, fmt.Errorf("%w: %s", ErrSuplementoExiste, nuevo.Codigo())
-	}
-	inv.suplementos[nuevo.Codigo()] = nuevo
-	return nuevo, nil
+	ahora := time.Now()
+	s := &Suscripcion{cedula: cedula, plan: plan, inicio: ahora, vence: ahora.AddDate(0, plan.DuracionMeses(), 0)}
+	g.suscripciones[cedula] = s
+	return s, pago, nil
 }
 
-// BuscarSuplemento devuelve el suplemento con ese código.
-func (inv *Inventario) BuscarSuplemento(codigo string) (*Suplemento, error) {
-	codigo = strings.ToUpper(strings.TrimSpace(codigo))
-	s, existe := inv.suplementos[codigo]
+// BuscarSuscripcion devuelve la suscripción de un cliente.
+func (g *Gestor) BuscarSuscripcion(cedula string) (*Suscripcion, error) {
+	s, existe := g.suscripciones[cedula]
 	if !existe {
-		return nil, fmt.Errorf("%w: %s", ErrSuplementoNoEncontrado, codigo)
+		return nil, ErrSinSuscripcion
 	}
 	return s, nil
 }
 
-// ListarSuplementos devuelve todos los suplementos ordenados por código.
-func (inv *Inventario) ListarSuplementos() []*Suplemento {
-	return inv.filtrar(func(*Suplemento) bool { return true })
-}
-
-// ListarPorTipo devuelve los suplementos de un tipo (proteina, creatina...).
-func (inv *Inventario) ListarPorTipo(tipo string) []*Suplemento {
-	tipo = strings.ToLower(strings.TrimSpace(tipo))
-	return inv.filtrar(func(s *Suplemento) bool { return s.tipo == tipo })
-}
-
-// ProximosAVencer devuelve los suplementos que vencen dentro de los días
-// indicados (incluye los ya vencidos), para que la administración los retire.
-func (inv *Inventario) ProximosAVencer(dias int) []*Suplemento {
-	limite := time.Now().AddDate(0, 0, dias) // fecha de hoy + días
-	return inv.filtrar(func(s *Suplemento) bool { return s.vence.Before(limite) })
-}
-
-// filtrar es un método privado que recorre el inventario, se queda con
-// los suplementos que cumplen el criterio y los ordena por código.
-func (inv *Inventario) filtrar(criterio func(*Suplemento) bool) []*Suplemento {
-	resultado := []*Suplemento{}
-	for _, s := range inv.suplementos {
-		if criterio(s) {
-			resultado = append(resultado, s)
-		}
+// RenovarSuscripcion cobra un periodo más del plan actual y extiende la fecha.
+func (g *Gestor) RenovarSuscripcion(cedula string, metodo pagos.MetodoPago) (*pagos.Pago, error) {
+	s, err := g.BuscarSuscripcion(cedula)
+	if err != nil {
+		return nil, err
 	}
-	sort.Slice(resultado, func(i, j int) bool { return resultado[i].Codigo() < resultado[j].Codigo() })
-	return resultado
+	if s.cancelada {
+		return nil, ErrSuscripcionCancelada
+	}
+	pago, err := g.caja.ProcesarPago(cedula, "renovación "+s.plan.Nombre(), s.plan.Precio(), metodo)
+	if err != nil {
+		return nil, err
+	}
+	s.extender()
+	return pago, nil
+}
+
+// CambiarPlan cambia el plan de la suscripción usando su setter.
+func (g *Gestor) CambiarPlan(cedula string, plan Plan) error {
+	s, err := g.BuscarSuscripcion(cedula)
+	if err != nil {
+		return err
+	}
+	return s.SetPlan(plan)
+}
+
+// CancelarSuscripcion da de baja la membresía.
+func (g *Gestor) CancelarSuscripcion(cedula string) error {
+	s, err := g.BuscarSuscripcion(cedula)
+	if err != nil {
+		return err
+	}
+	if s.cancelada {
+		return ErrSuscripcionCancelada
+	}
+	s.cancelada = true
+	return nil
+}
+
+// EsSocioActivo indica si el cliente tiene una membresía vigente.
+// El programa principal lo usa para aplicar el descuento de socio.
+func (g *Gestor) EsSocioActivo(cedula string) bool {
+	s, existe := g.suscripciones[cedula]
+	return existe && s.EstaActiva()
 }
 

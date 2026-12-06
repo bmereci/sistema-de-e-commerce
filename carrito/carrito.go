@@ -1,25 +1,56 @@
 // Package carrito gestiona el carrito de compras de cada usuario.
 // Acepta productos del catálogo (códigos "R...") y suplementos ("S...").
+
+// Interfaz de este paquete:
+//   - Vendible: lo que debe saber hacer cualquier producto para poder
+//     entrar al carrito. La cumplen catalogo.Articulo y suplementos.Suplemento.
+//
+// Clases (structs) de este paquete:
+//   - Item:    una línea del carrito (un producto y su cantidad).
+//   - Carrito: los productos que un cliente va a comprar.
 package carrito
 
 import (
 	"errors"
 	"fmt"
-
-	"fitmarket/usuarios"
+	"strings"
 )
+
+// =====================================================================
+// INTERFAZ Vendible
+// =====================================================================
+
+// Vendible es una interfaz: una lista de métodos que un tipo debe tener.
+// En Go no se escribe "implements"; cualquier tipo que tenga estos
+// métodos cumple la interfaz automáticamente. Artículos y suplementos
+// los tienen (heredados de catalogo.Producto), así que el carrito puede
+// guardar ambos sin conocer sus paquetes. A esto se le llama polimorfismo:
+// el carrito trata igual a una camiseta y a una proteína.
+type Vendible interface {
+	Codigo() string
+	Nombre() string
+	Precio() float64
+	HayStock(cantidad int) bool
+	DescontarStock(cantidad int) error
+	ReponerStock(cantidad int) error
+}
 
 // Errores del paquete.
 var (
-	ErrUsuarioNil          = errors.New("el carrito necesita un usuario")
-	ErrProductoNil         = errors.New("el producto no puede ser nulo")
+	ErrCedulaVacia         = errors.New("el carrito necesita la cédula del cliente")
+	ErrProductoNulo        = errors.New("el producto no puede ser nulo")
 	ErrCantidadInvalida    = errors.New("la cantidad debe ser mayor que cero")
-	ErrSinDisponibilidad   = errors.New("no hay unidades disponibles")
+	ErrSinDisponibilidad   = errors.New("no hay unidades disponibles para esa cantidad")
 	ErrProductoNoEnCarrito = errors.New("el producto no está en el carrito")
 	ErrCarritoVacio        = errors.New("el carrito está vacío")
 )
 
-// Item es una línea del carrito: un producto Vendible y la cantidad pedida.
+// =====================================================================
+// CLASE Item
+// =====================================================================
+
+// Item es una línea del carrito: qué producto y cuántas unidades.
+// El campo producto es de tipo Vendible (la interfaz), no de un tipo concreto.
 type Item struct {
 	producto Vendible
 	cantidad int
@@ -31,95 +62,90 @@ func (i Item) Producto() Vendible { return i.producto }
 // Cantidad devuelve las unidades pedidas.
 func (i Item) Cantidad() int { return i.cantidad }
 
-// Subtotal devuelve precio x cantidad.
+// Subtotal devuelve precio unitario por cantidad.
 func (i Item) Subtotal() float64 { return i.producto.Precio() * float64(i.cantidad) }
 
-// Carrito contiene los productos que un usuario va a comprar.
+// =====================================================================
+// CLASE Carrito
+// =====================================================================
+
+// Carrito guarda los productos que un cliente va a comprar.
+// Los ítems se guardan en un slice (lista) para conservar el orden en
+// que el cliente los agregó.
 type Carrito struct {
-	propietario *usuarios.Usuario
-	items       []*Item // se usa un slice para conservar el orden en que se agregan
+	cedula string  // cédula del dueño del carrito
+	items  []*Item // líneas del carrito
 }
 
-// NuevoCarrito crea un carrito vacío para un usuario.
-func NuevoCarrito(u *usuarios.Usuario) (*Carrito, error) {
-	if u == nil {
-		return nil, ErrUsuarioNil
+// NuevoCarrito crea un carrito vacío para el cliente con esa cédula.
+func NuevoCarrito(cedula string) (*Carrito, error) {
+	if strings.TrimSpace(cedula) == "" {
+		return nil, ErrCedulaVacia
 	}
-	return &Carrito{propietario: u}, nil
+	return &Carrito{cedula: cedula}, nil
 }
 
-// Propietario devuelve el usuario dueño del carrito.
-func (c *Carrito) Propietario() *usuarios.Usuario { return c.propietario }
+// Cedula devuelve la cédula del dueño del carrito.
+func (c *Carrito) Cedula() string { return c.cedula }
 
-// Agregar suma unidades de un producto. Si el producto ya está en el carrito,
-// acumula la cantidad, pero antes comprueba que el total pedido haya en stock.
-func (c *Carrito) Agregar(p Vendible, cantidad int) error {
+// AgregarAlCarrito suma unidades de un producto.
+// Si el producto ya estaba en el carrito, se acumula la cantidad; antes
+// de guardar se verifica que el TOTAL pedido haya en stock.
+func (c *Carrito) AgregarAlCarrito(p Vendible, cantidad int) error {
 	if p == nil {
-		return ErrProductoNil
+		return ErrProductoNulo
 	}
 	if cantidad <= 0 {
 		return ErrCantidadInvalida
 	}
-	item := c.buscar(p.Codigo())
+	existente := c.buscar(p.Codigo()) // nil si todavía no está en el carrito
 	total := cantidad
-	if item != nil {
-		total += item.cantidad
+	if existente != nil {
+		total += existente.cantidad
 	}
-	if !p.Disponible(total) {
+	if !p.HayStock(total) {
 		return fmt.Errorf("%w: %s x%d", ErrSinDisponibilidad, p.Nombre(), total)
 	}
-	if item != nil {
-		item.cantidad = total
+	if existente != nil {
+		existente.cantidad = total
 		return nil
 	}
 	c.items = append(c.items, &Item{producto: p, cantidad: cantidad})
 	return nil
 }
 
-// CambiarCantidad reemplaza la cantidad de un producto que ya está en el carrito.
-func (c *Carrito) CambiarCantidad(codigo string, cantidad int) error {
-	item := c.buscar(codigo)
-	if item == nil {
-		return ErrProductoNoEnCarrito
-	}
-	if cantidad <= 0 {
-		return ErrCantidadInvalida
-	}
-	if !item.producto.Disponible(cantidad) {
-		return fmt.Errorf("%w: %s x%d", ErrSinDisponibilidad, item.producto.Nombre(), cantidad)
-	}
-	item.cantidad = cantidad
-	return nil
-}
-
-// Quitar elimina un producto del carrito.
-func (c *Carrito) Quitar(codigo string) error {
-	for i, item := range c.items {
-		if item.producto.Codigo() == codigo {
-			c.items = append(c.items[:i], c.items[i+1:]...)
+// QuitarDelCarrito elimina un producto del carrito.
+func (c *Carrito) QuitarDelCarrito(codigo string) error {
+	for posicion, item := range c.items {
+		if strings.EqualFold(item.producto.Codigo(), strings.TrimSpace(codigo)) {
+			// Se arma un slice nuevo con todo lo anterior y todo lo posterior a la posición.
+			c.items = append(c.items[:posicion], c.items[posicion+1:]...)
 			return nil
 		}
 	}
-	return ErrProductoNoEnCarrito
+	return fmt.Errorf("%w: %s", ErrProductoNoEnCarrito, codigo)
 }
 
-// Items devuelve una copia de las líneas del carrito. Al ser copias, quien
-// las recibe no puede alterar el carrito por fuera de sus métodos.
+// Items devuelve una COPIA de las líneas. Al ser copias, quien las
+// recibe no puede cambiar el carrito sin pasar por sus métodos (encapsulación).
 func (c *Carrito) Items() []Item {
 	copia := make([]Item, 0, len(c.items))
 	for _, item := range c.items {
-		copia = append(copia, *item)
+		copia = append(copia, *item) // *item copia el valor, no el puntero
 	}
 	return copia
 }
 
-// Total suma los subtotales de todas las líneas.
-func (c *Carrito) Total() float64 {
+// CalcularTotal suma los subtotales. Devuelve error si el carrito está vacío.
+func (c *Carrito) CalcularTotal() (float64, error) {
+	if c.EstaVacio() {
+		return 0, ErrCarritoVacio
+	}
 	total := 0.0
 	for _, item := range c.items {
 		total += item.Subtotal()
 	}
-	return total
+	return total, nil
 }
 
 // EstaVacio indica si el carrito no tiene productos.
@@ -128,37 +154,10 @@ func (c *Carrito) EstaVacio() bool { return len(c.items) == 0 }
 // Vaciar elimina todos los productos del carrito.
 func (c *Carrito) Vaciar() { c.items = nil }
 
-// Confirmar cierra la compra: descuenta el stock de cada producto,
-// vacía el carrito y devuelve el total pagado.
-//
-// Se hace en dos pasadas para no dejar el inventario a medias:
-//  1. Se verifica que TODOS los productos sigan disponibles.
-//  2. Solo si todos lo están, se descuenta el stock de cada uno.
-//
-// Si un producto falla en la primera pasada, no se toca ningún stock.
-func (c *Carrito) Confirmar() (float64, error) {
-	if c.EstaVacio() {
-		return 0, ErrCarritoVacio
-	}
-	for _, item := range c.items {
-		if !item.producto.Disponible(item.cantidad) {
-			return 0, fmt.Errorf("no se pudo confirmar: %w: %s", ErrSinDisponibilidad, item.producto.Nombre())
-		}
-	}
-	total := c.Total()
-	for _, item := range c.items {
-		if err := item.producto.DescontarStock(item.cantidad); err != nil {
-			return 0, fmt.Errorf("no se pudo confirmar: %w", err)
-		}
-	}
-	c.Vaciar()
-	return total, nil
-}
-
-// buscar es un método privado que localiza una línea por código de producto.
+// buscar es un método privado: devuelve la línea de un producto o nil.
 func (c *Carrito) buscar(codigo string) *Item {
 	for _, item := range c.items {
-		if item.producto.Codigo() == codigo {
+		if strings.EqualFold(item.producto.Codigo(), codigo) {
 			return item
 		}
 	}

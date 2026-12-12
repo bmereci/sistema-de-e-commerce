@@ -25,6 +25,7 @@ import (
 // métodos cumple la interfaz automáticamente. Artículos y suplementos
 // los tienen (heredados de catalogo.Producto), así que el carrito puede
 // guardar ambos sin conocer sus paquetes. A esto se le llama polimorfismo:
+// el carrito trata igual a una camiseta y a una proteina.
 
 type Vendible interface {
 	Codigo() string
@@ -74,6 +75,8 @@ func (i Item) Subtotal() float64 { return i.producto.Precio() * float64(i.cantid
 // que el cliente los agregó.
 type Carrito struct {
 	cedula string  // cédula del dueño del carrito
+	// SLICE: el carrito es una lista corta que muestra en el orden en el que el
+	// cliente agregó los productos; recorrerla para buscar un código es barato.
 	items  []*Item // líneas del carrito
 }
 

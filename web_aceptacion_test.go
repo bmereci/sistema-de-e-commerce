@@ -65,7 +65,7 @@ func TestAceptacionHU03SuplementoVencido(t *testing.T) {
 	}
 	// CUANDO intento agregarlo al carrito
 	var r respuestaError
-	estado, err := api.Enviar("POST", "/api/usuarios/"+cedulaAna+"/carrito", map[string]any{"codigo": "S003", "cantidad": 1}, &r)
+	estado, err := api.Enviar("POST", "/api/usuarios/"+cedulaBryan+"/carrito", map[string]any{"codigo": "S003", "cantidad": 1}, &r)
 	// ENTONCES el sistema lo rechaza con un mensaje claro
 	if err != nil || estado != 409 || r.Error == "" {
 		t.Errorf("HTTP %d %q %v", estado, r.Error, err)
@@ -75,7 +75,7 @@ func TestAceptacionHU03SuplementoVencido(t *testing.T) {
 // HU-04: Como socio quiero 10 % de descuento en mis compras.
 func TestAceptacionHU04DescuentoSocio(t *testing.T) {
 	api := nuevoServidorDePrueba(t)
-	base := "/api/usuarios/" + cedulaAna
+	base := "/api/usuarios/" + cedulaBryan
 	efectivo := map[string]string{"tipo": "efectivo"}
 	// DADO que me suscribo al plan mensual ($35)
 	var op operacionConPagoJSON
@@ -96,7 +96,7 @@ func TestAceptacionHU04DescuentoSocio(t *testing.T) {
 // HU-05: Como cliente quiero que, si mi tarjeta es rechazada, pueda pagar de otra forma.
 func TestAceptacionHU05CambiarMetodoDePago(t *testing.T) {
 	api := nuevoServidorDePrueba(t)
-	base := "/api/usuarios/" + cedulaAna
+	base := "/api/usuarios/" + cedulaBryan
 	// DADO un carrito de $585
 	pedir(t, api, "POST", base+"/carrito", map[string]any{"codigo": "C001", "cantidad": 9}, nil, 200)
 	// CUANDO pago con tarjeta (límite $500)

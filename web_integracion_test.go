@@ -155,7 +155,7 @@ func TestIntegracionPagoRechazado(t *testing.T) {
 	api := nuevoServidorDePrueba(t)
 	base := "/api/usuarios/" + cedulaBryan
 	pedir(t, api, "POST", base+"/carrito", map[string]any{"codigo": "C001", "cantidad": 9}, nil, 200) // 9 × 65 = 585
-	tarjeta := map[string]any{"metodo_pago": map[string]string{"tipo": "tarjeta", "numero": "4111111111111111", "titular": "Ana"}}
+	tarjeta := map[string]any{"metodo_pago": map[string]string{"tipo": "tarjeta", "numero": "4111111111111111", "titular": "Bryan Mereci"}}
 	pedir(t, api, "POST", base+"/pedidos", tarjeta, nil, 402)
 
 	var a articuloJSON

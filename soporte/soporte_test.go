@@ -65,4 +65,3 @@ func TestEstadosTicketEsArray(t *testing.T) {
 		t.Error("un estado inventado no debe ser válido")
 	}
 }
-

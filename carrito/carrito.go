@@ -74,10 +74,10 @@ func (i Item) Subtotal() float64 { return i.producto.Precio() * float64(i.cantid
 // Los ítems se guardan en un slice (lista) para conservar el orden en
 // que el cliente los agregó.
 type Carrito struct {
-	cedula string  // cédula del dueño del carrito
+	cedula string // cédula del dueño del carrito
 	// SLICE: el carrito es una lista corta que muestra en el orden en el que el
 	// cliente agregó los productos; recorrerla para buscar un código es barato.
-	items  []*Item // líneas del carrito
+	items []*Item // líneas del carrito
 }
 
 // NuevoCarrito crea un carrito vacío para el cliente con esa cédula.

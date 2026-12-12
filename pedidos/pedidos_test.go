@@ -97,4 +97,3 @@ func TestCancelarReembolsaYRepone(t *testing.T) {
 		t.Errorf("cancelar: reembolsado=%v stock=%d err=%v", pago.Reembolsado(), a.Stock(), err)
 	}
 }
-

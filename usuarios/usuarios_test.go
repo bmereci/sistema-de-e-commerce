@@ -93,4 +93,3 @@ func TestSettersYActualizarCorreo(t *testing.T) {
 		t.Errorf("se esperaba ErrUsuarioNoEncontrado, llegó %v", err)
 	}
 }
-

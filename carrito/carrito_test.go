@@ -97,4 +97,3 @@ func TestItemsDevuelveCopia(t *testing.T) {
 		t.Error("Items() expone el slice interno del carrito")
 	}
 }
-

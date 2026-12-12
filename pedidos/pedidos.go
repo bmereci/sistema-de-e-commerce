@@ -317,4 +317,3 @@ func (g *GestorPedidos) deshacer(lineas []Linea, idPago string) {
 
 // redondear deja un valor con dos decimales (centavos).
 func redondear(valor float64) float64 { return math.Round(valor*100) / 100 }
-

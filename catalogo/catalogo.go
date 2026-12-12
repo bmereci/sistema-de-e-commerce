@@ -289,4 +289,3 @@ func (c *Catalogo) ListarPorCategoria(categoria string) []*Articulo {
 	categoria = strings.ToLower(strings.TrimSpace(categoria))
 	return c.FiltrarProductos(func(a *Articulo) bool { return a.categoria == categoria })
 }
-

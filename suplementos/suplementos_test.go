@@ -76,4 +76,3 @@ func TestInventarioProximosAVencer(t *testing.T) {
 		t.Errorf("se esperaba ErrSuplementoExiste, llegó %v", err)
 	}
 }
-

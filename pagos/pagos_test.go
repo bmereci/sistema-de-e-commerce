@@ -75,4 +75,3 @@ func TestCajaProcesarYReembolsar(t *testing.T) {
 		t.Errorf("un pago reembolsado no cuenta como cobrado: total=%.2f cantidad=%d", total, cantidad)
 	}
 }
-

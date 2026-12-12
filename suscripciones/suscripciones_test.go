@@ -62,4 +62,3 @@ func TestCicloDeMembresia(t *testing.T) {
 		t.Errorf("se esperaba ErrSinSuscripcion, llegó %v", err)
 	}
 }
-

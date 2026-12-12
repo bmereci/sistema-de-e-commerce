@@ -87,4 +87,3 @@ func TestActualizarPrecio(t *testing.T) {
 		t.Errorf("se esperaba ErrArticuloNoEncontrado, llegó %v", err)
 	}
 }
-

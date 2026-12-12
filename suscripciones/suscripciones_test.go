@@ -31,7 +31,7 @@ func TestCicloDeMembresia(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	cedula := "1712345678"
+	cedula := "1104116081"
 	s, pago, err := g.Suscribir(cedula, PlanMensual{}, pagos.Efectivo{})
 	if err != nil {
 		t.Fatal(err)

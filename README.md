@@ -281,6 +281,51 @@ go test -cover ./...                      # cobertura
 - Clave del panel de administración: `admin123`
 - Productos de ejemplo: R001 a R003, C001, A001 a A003 y S001 a S005 (S003 está vencido a propósito).
 
+## ¿Por qué maps, slices o arrays?
+
+Para cada colección se eligió la estructura según **cómo se va a usar**:
+
+- **Map** cuando los datos se buscan por una **clave única** (cédula o código).
+- **Slice** cuando importa el **orden** (historiales) o la lista es **corta**.
+- **Array** cuando la cantidad de elementos es **fija** y no va a cambiar.
+
+### Maps
+
+| Colección | Tipo | Justificación |
+|---|---|---|
+| `Registro.usuarios` | `map[string]*Usuario` | El inicio de sesión, el carrito, los pedidos y la membresía buscan al cliente por su **cédula**. Con un map la búsqueda es directa (no hay que recorrer a todos los usuarios) y una cédula repetida se detecta con solo preguntar si la clave ya existe. |
+| `Catalogo.articulos` | `map[string]*Articulo` | Los artículos se buscan siempre por **código** (R001, C001, A001…) al agregarlos al carrito o cambiar su precio. El map evita códigos repetidos y da acceso inmediato. |
+| `Inventario.suplementos` | `map[string]*Suplemento` | Misma razón que el catálogo: búsqueda por código (S001…S005) y control de duplicados. |
+| `Gestor.suscripciones` | `map[string]*Suscripcion` | Cada cliente tiene **como máximo una** membresía, así que la cédula es la clave natural. |
+| `Aplicacion.carritos` | `map[string]*carrito.Carrito` | Un carrito por cliente, encontrado al instante con su cédula. |
+| `transiciones` (pedidos) | `map[string][]string` | Relaciona cada estado con los estados a los que puede pasar (pagado → enviado o cancelado). La regla se consulta con `transiciones[estadoActual]`, sin una cadena de `if`. |
+| `categoriasValidas`, `tiposValidos` | `map[string]bool` | Funcionan como un **conjunto**: validar una categoría o un tipo de suplemento es preguntar `categoriasValidas[c]`. |
+| Secciones del reporte web | `map[string]any` | Cada sección tiene datos distintos (números, listas, conteos). El map se convierte directamente en un objeto JSON. |
+
+### Slices
+
+| Colección | Tipo | Justificación |
+|---|---|---|
+| `Carrito.items` | `[]*Item` | El carrito se muestra **en el orden** en que el cliente agregó los productos. Es una lista corta, así que recorrerla para buscar un código es rápido. |
+| `Pedido.lineas` | `[]Linea` | Es una copia **fija y ordenada** del carrito en el momento de la compra. |
+| `GestorPedidos.pedidos` | `[]*Pedido` | Es un **historial cronológico** (PED-0001, PED-0002…): cada pedido nuevo se agrega al final con `append`. |
+| `Caja.pagos` | `[]*Pago` | Registro histórico de cobros en orden de llegada (PAG-0001…), necesario para el historial de pagos. |
+| `MesaAyuda.tickets` | `[]*Ticket` | Los tickets se atienden en **orden de llegada** (TCK-0001…). |
+| `TiposValidos` (soporte) | `[]string` | Es un slice y no un array porque el gimnasio podría **agregar tipos** de ticket en el futuro. |
+| `PlanesDisponibles()` | `[]Plan` | Devuelve los planes como la **interfaz `Plan`** para recorrerlos con `for range` y publicarlos en la web. |
+
+### Array
+
+| Colección | Tipo | Justificación |
+|---|---|---|
+| `EstadosTicket` | `[3]string` | Un ticket solo puede estar abierto, respondido o cerrado. La cantidad es **fija**, así que el tamaño forma parte del tipo y el compilador lo garantiza. |
+
+### Ventajas y desventajas consideradas
+
+- **Map**: búsqueda inmediata por clave, pero **no conserva el orden**. Por eso, al listar usuarios, artículos o suplementos, primero se copian los valores a un slice y se ordenan con `sort`.
+- **Slice**: conserva el orden y crece con `append`, pero buscar un elemento obliga a **recorrerlo**. Se aceptó porque esas listas son cortas o se consultan por cliente.
+- **Array**: tamaño fijo y seguro, pero no puede crecer. Solo se usó donde la cantidad nunca cambia.
+
 
 ## Sitio web
 
@@ -294,7 +339,6 @@ go test -cover ./...                      # cobertura
 | Mi cuenta | Datos, cambio de correo e historial de pagos. |
 | Administración | Reporte concurrente, pedidos, tickets, alta de artículos, suplementos por vencer. |
 | Concurrencia | N compras simultáneas del mismo artículo y estadísticas del servidor en vivo. |
-
 
 ## Los 8 servicios web de las distintitas funcionalidades del aplicativo
 

@@ -70,7 +70,7 @@ func NuevaAplicacion() (*Aplicacion, error) {
 // Cada alta puede fallar (por ejemplo, si una validación cambia), por eso
 // se revisa el error de cada una y se indica qué dato falló.
 func (a *Aplicacion) cargarDatosDemo() error {
-	if _, err := a.registro.RegistrarUsuario("1712345678", "Ana Pérez", "ana@correo.com", "clave123"); err != nil {
+	if _, err := a.registro.RegistrarUsuario("1104116081", "Bryan Mereci", "prueba1@correo.com", "clave123"); err != nil {
 		return fmt.Errorf("usuario de prueba: %w", err)
 	}
 

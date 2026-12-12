@@ -336,7 +336,4 @@ type estadisticasJSON struct {
 	SegundosEncendido int64 `json:"segundos_encendido"`
 }
 
-// mensajeJSON se usa en respuestas que solo informan algo.
-type mensajeJSON struct {
-	Mensaje string `json:"mensaje"`
-}
+

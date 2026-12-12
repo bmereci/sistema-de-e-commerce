@@ -15,12 +15,12 @@ func TestNuevoUsuarioValidaciones(t *testing.T) {
 		cedula, nombre, correo, clave string
 		campoConError                 string // "" si debe crearse sin error
 	}{
-		{"datos correctos", "1712345678", "Ana Pérez", "ana@correo.com", "clave123", ""},
-		{"cédula corta", "123", "Ana Pérez", "ana@correo.com", "clave123", "cédula"},
-		{"cédula con letras", "17123456AB", "Ana Pérez", "ana@correo.com", "clave123", "cédula"},
-		{"nombre muy corto", "1712345678", "Al", "ana@correo.com", "clave123", "nombre"},
-		{"correo sin arroba", "1712345678", "Ana Pérez", "anacorreo.com", "clave123", "correo"},
-		{"clave corta", "1712345678", "Ana Pérez", "ana@correo.com", "123", "clave"},
+		{"datos correctos", "1104116081", "Bryan Mereci", "prueba1@correo.com", "clave123", ""},
+		{"cédula corta", "123", "Bryan Mereci", "prueba1@correo.com", "clave123", "cédula"},
+		{"cédula con letras", "11041160BM", "Bryan Mereci", "prueba1@correo.com", "clave123", "cédula"},
+		{"nombre muy corto", "1104116081", "Al", "prueba1@correo.com", "clave123", "nombre"},
+		{"correo sin arroba", "1104116081", "Bryan Mereci", "prueba1correo.com", "clave123", "correo"},
+		{"clave corta", "1104116081", "Bryan Mereci", "prueba1@correo.com", "123", "clave"},
 	}
 	for _, c := range casos {
 		t.Run(c.nombreCaso, func(t *testing.T) {
@@ -47,30 +47,30 @@ func TestNuevoUsuarioValidaciones(t *testing.T) {
 
 func TestRegistroEIniciarSesion(t *testing.T) {
 	r := NuevoRegistro()
-	if _, err := r.RegistrarUsuario("1712345678", "Ana Pérez", "ana@correo.com", "clave123"); err != nil {
+	if _, err := r.RegistrarUsuario("1104116081", "Bryan Mereci", "prueba1@correo.com", "clave123"); err != nil {
 		t.Fatalf("registro: %v", err)
 	}
 	// Cédula repetida
-	if _, err := r.RegistrarUsuario("1712345678", "Otra Persona", "otra@correo.com", "clave123"); !errors.Is(err, ErrUsuarioExiste) {
+	if _, err := r.RegistrarUsuario("1104116081", "Otra Persona", "otra@correo.com", "clave123"); !errors.Is(err, ErrUsuarioExiste) {
 		t.Errorf("se esperaba ErrUsuarioExiste, llegó %v", err)
 	}
 	// Correo repetido
-	if _, err := r.RegistrarUsuario("0912345678", "Otra Persona", "ana@correo.com", "clave123"); !errors.Is(err, ErrCorreoRegistrado) {
+	if _, err := r.RegistrarUsuario("0912345678", "Otra Persona", "prueba1@correo.com", "clave123"); !errors.Is(err, ErrCorreoRegistrado) {
 		t.Errorf("se esperaba ErrCorreoRegistrado, llegó %v", err)
 	}
 	// Inicio de sesión correcto e incorrecto
-	u, err := r.IniciarSesion("ana@correo.com", "clave123")
-	if err != nil || u.Nombre() != "Ana Pérez" {
+	u, err := r.IniciarSesion("prueba1@correo.com", "clave123")
+	if err != nil || u.Nombre() != "Bryan Mereci" {
 		t.Errorf("inicio de sesión correcto falló: %v", err)
 	}
-	if _, err := r.IniciarSesion("ana@correo.com", "otra"); !errors.Is(err, ErrCredenciales) {
+	if _, err := r.IniciarSesion("prueba1@correo.com", "otra"); !errors.Is(err, ErrCredenciales) {
 		t.Errorf("se esperaba ErrCredenciales, llegó %v", err)
 	}
 }
 
 func TestSettersYActualizarCorreo(t *testing.T) {
 	r := NuevoRegistro()
-	u, err := r.RegistrarUsuario("1712345678", "Ana Pérez", "ana@correo.com", "clave123")
+	u, err := r.RegistrarUsuario("1104116080", "Bryan Mereci", "prueba1@correo.com", "clave123")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -83,10 +83,10 @@ func TestSettersYActualizarCorreo(t *testing.T) {
 	if err := u.SetClave("clave123", "nueva123"); err != nil || !u.VerificarClave("nueva123") {
 		t.Errorf("SetClave correcto falló: %v", err)
 	}
-	if err := r.ActualizarCorreo("1712345678", "ana.perez@correo.com"); err != nil {
+	if err := r.ActualizarCorreo("1104116081", "ana.perez@correo.com"); err != nil {
 		t.Fatalf("ActualizarCorreo: %v", err)
 	}
-	if u.Correo() != "ana.perez@correo.com" {
+	if u.Correo() != "bryan.mereci@correo.com" {
 		t.Errorf("correo no cambió: %s", u.Correo())
 	}
 	if err := r.ActualizarCorreo("0000000000", "x@correo.com"); !errors.Is(err, ErrUsuarioNoEncontrado) {

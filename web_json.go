@@ -335,5 +335,3 @@ type estadisticasJSON struct {
 	NucleosCPU        int   `json:"nucleos_cpu"`
 	SegundosEncendido int64 `json:"segundos_encendido"`
 }
-
-

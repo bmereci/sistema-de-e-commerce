@@ -1,1 +1,108 @@
+/* ================================================================
+   FitMarket — estilos del sitio web
+   Paleta: grafito (fondo de cabecera), blanco hueso (fondo), lima (acento)
+   ================================================================ */
+:root {
+  --grafito: #1c1f24;
+  --grafito-2: #2a2f37;
+  --fondo: #f4f3ef;
+  --tarjeta: #ffffff;
+  --texto: #1c1f24;
+  --suave: #6b7280;
+  --lima: #b8e13a;
+  --lima-osc: #8fb315;
+  --rojo: #d6453d;
+  --verde: #2f9e5b;
+  --borde: #e2e0d9;
+  --radio: 10px;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", Roboto, Arial, sans-serif; background: var(--fondo); color: var(--texto); }
+h1 { margin: 0 0 1rem; font-size: 1.8rem; }
+h2 { margin: 1.6rem 0 .7rem; font-size: 1.15rem; }
+code { background: #ecebe5; padding: 1px 5px; border-radius: 4px; }
+
+/* ---------- cabecera ---------- */
+.cabecera { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 1rem;
+  flex-wrap: wrap; padding: .6rem 1.5rem; background: var(--grafito); color: #fff; }
+.marca { font-weight: 800; font-size: 1.35rem; letter-spacing: 1px; }
+.marca span { color: var(--lima); }
+#menu { display: flex; gap: .25rem; flex-wrap: wrap; flex: 1; }
+#menu button { background: none; color: #cfd3da; border: 0; padding: .5rem .75rem; border-radius: 6px; cursor: pointer; font-size: .95rem; }
+#menu button:hover { background: var(--grafito-2); color: #fff; }
+#menu button.activa { background: var(--lima); color: var(--grafito); font-weight: 600; }
+#menu button b { background: var(--rojo); color: #fff; border-radius: 10px; padding: 0 6px; font-size: .75rem; }
+#menu button.bloqueada { display: none; }
+#zonaSesion { display: flex; align-items: center; gap: .6rem; font-size: .9rem; }
+
+main { max-width: 1150px; margin: 0 auto; padding: 1.5rem; }
+.vista { display: none; }
+.vista.visible { display: block; }
+.oculto { display: none !important; }
+
+/* ---------- elementos comunes ---------- */
+button { background: var(--grafito); color: #fff; border: 0; padding: .55rem 1rem; border-radius: 7px; cursor: pointer; font-size: .95rem; }
+button:hover { background: var(--grafito-2); }
+button.secundario { background: #fff; color: var(--grafito); border: 1px solid var(--borde); }
+button.peligro { background: var(--rojo); }
+button.lima { background: var(--lima); color: var(--grafito); font-weight: 600; }
+button.enlace { background: none; color: var(--suave); text-decoration: underline; padding: .3rem; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+input, select, textarea { font: inherit; padding: .5rem .6rem; border: 1px solid var(--borde); border-radius: 7px; background: #fff; width: 100%; }
+label { display: flex; flex-direction: column; gap: .25rem; font-size: .85rem; color: var(--suave); margin-bottom: .7rem; }
+.tarjeta { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: var(--radio); padding: 1.1rem; margin-bottom: 1rem; }
+.en-linea { display: flex; gap: .7rem; align-items: flex-end; flex-wrap: wrap; }
+.en-linea label { margin: 0; flex: 1; min-width: 120px; }
+.en-linea > input, .en-linea > select { flex: 1; min-width: 110px; width: auto; }
+.nota { color: var(--suave); font-size: .85rem; }
+.filtros { display: flex; gap: .8rem; align-items: flex-end; flex-wrap: wrap; }
+.filtros label { margin: 0; min-width: 170px; }
+
+/* ---------- productos ---------- */
+.rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; }
+.producto { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: var(--radio); padding: 1rem;
+  display: flex; flex-direction: column; gap: .35rem; }
+.producto .codigo { font-size: .75rem; color: var(--suave); letter-spacing: .5px; }
+.producto .nombre { font-weight: 600; }
+.producto .precio { font-size: 1.35rem; font-weight: 700; }
+.producto .pie { display: flex; gap: .4rem; margin-top: auto; padding-top: .5rem; }
+.producto .pie input { width: 70px; }
+.etiqueta { display: inline-block; font-size: .72rem; padding: 2px 8px; border-radius: 10px; background: #ecebe5; color: var(--grafito); margin-right: 4px; }
+.etiqueta.mal { background: #fde2e0; color: var(--rojo); }
+.etiqueta.bien { background: #def4e6; color: var(--verde); }
+.etiqueta.alerta { background: #fff3cd; color: #8a6d00; }
+
+/* ---------- tablas ---------- */
+table { width: 100%; border-collapse: collapse; background: var(--tarjeta); border-radius: var(--radio); overflow: hidden; border: 1px solid var(--borde); margin-bottom: 1rem; }
+th, td { text-align: left; padding: .6rem .8rem; border-bottom: 1px solid var(--borde); font-size: .92rem; }
+th { background: #ecebe5; font-weight: 600; }
+td.num, th.num { text-align: right; }
+tfoot td { font-weight: 700; }
+
+/* ---------- cifras ---------- */
+.cifra { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: var(--radio); padding: 1rem; }
+.cifra .valor { font-size: 2rem; font-weight: 800; }
+.cifra .rotulo { color: var(--suave); font-size: .85rem; }
+table.mini { border: 0; margin: .5rem 0 0; }
+table.mini td { padding: .25rem 0; font-size: .82rem; border-color: #f0eee8; }
+table.mini td:first-child { color: var(--suave); }
+.cifra pre { margin: .4rem 0 0; font-size: .8rem; white-space: pre-wrap; }
+
+/* ---------- simulación ---------- */
+.compradores { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: .45rem; margin: 1rem 0; }
+.comprador { border-radius: 7px; padding: .5rem; font-size: .8rem; text-align: center; border: 1px solid var(--borde); background: #fff; }
+.comprador.ok { background: #def4e6; border-color: #9fd9b4; }
+.comprador.no { background: #fde2e0; border-color: #f2aaa4; }
+
+/* ---------- diálogo y avisos ---------- */
+dialog { border: 0; border-radius: 14px; padding: 1.5rem; width: min(420px, 92vw); }
+dialog::backdrop { background: rgba(0,0,0,.45); }
+.pestanas { display: flex; gap: .4rem; margin-bottom: 1rem; }
+.pestanas button { flex: 1; background: #ecebe5; color: var(--grafito); }
+.pestanas button.activa { background: var(--lima); font-weight: 600; }
+#avisos { position: fixed; right: 1rem; bottom: 1rem; display: flex; flex-direction: column; gap: .5rem; z-index: 20; }
+.aviso { padding: .75rem 1rem; border-radius: 8px; color: #fff; max-width: 360px; box-shadow: 0 4px 14px rgba(0,0,0,.2); font-size: .92rem; }
+.aviso.exito { background: var(--verde); }
+.aviso.error { background: var(--rojo); }
 

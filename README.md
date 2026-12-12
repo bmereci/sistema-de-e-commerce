@@ -9,7 +9,7 @@ Sistema de gestión escrito en **Go** que permite a los clientes de un gimnasio
 
 **Objetivo general**
 
-Planificar y estructurar un sistema de gestión de software en Go con enfoque de
+Desarrollar un sistema de gestión de software en Go con enfoque de
 programación orientada a objetos, organizado en módulos y paquetes con funciones
 definidas, como base para su evolución hacia una aplicación web.
 
@@ -324,7 +324,7 @@ Para cada colección se eligió la estructura según **cómo se va a usar**:
 
 - **Map**: búsqueda inmediata por clave, pero **no conserva el orden**. Por eso, al listar usuarios, artículos o suplementos, primero se copian los valores a un slice y se ordenan con `sort`.
 - **Slice**: conserva el orden y crece con `append`, pero buscar un elemento obliga a **recorrerlo**. Se aceptó porque esas listas son cortas o se consultan por cliente.
-- **Array**: tamaño fijo y seguro, pero no puede crecer. Solo se usó donde la cantidad nunca cambia.
+- **Array**: tamaño fijo y seguro, pero no puede crecer.    Solo se usó donde la cantidad nunca cambia.
 
 
 ## Sitio web

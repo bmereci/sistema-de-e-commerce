@@ -30,7 +30,7 @@ func (p *productoFalso) ReponerStock(cantidad int) error {
 }
 
 func TestCarritoAcumulaYCalculaTotal(t *testing.T) {
-	c, err := NuevoCarrito("1712345678")
+	c, err := NuevoCarrito("1104116081")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -54,7 +54,7 @@ func TestCarritoAcumulaYCalculaTotal(t *testing.T) {
 }
 
 func TestCarritoErrores(t *testing.T) {
-	c, err := NuevoCarrito("1712345678")
+	c, err := NuevoCarrito("1104116081")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -84,7 +84,7 @@ func TestCarritoErrores(t *testing.T) {
 }
 
 func TestItemsDevuelveCopia(t *testing.T) {
-	c, err := NuevoCarrito("1712345678")
+	c, err := NuevoCarrito("1104116081")
 	if err != nil {
 		t.Fatal(err)
 	}

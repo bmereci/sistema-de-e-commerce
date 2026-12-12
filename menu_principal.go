@@ -10,7 +10,7 @@ import (
 func (a *Aplicacion) Ejecutar() {
 	fmt.Println(strings.Repeat("*", 64))
 	fmt.Println("   FITMARKET - Tienda y membresías del gimnasio")
-	fmt.Println("   Cliente de prueba: ana@correo.com / clave123")
+	fmt.Println("   Cliente de prueba: prueba1@correo.com / clave123")
 	fmt.Println("   Clave de administración: " + ClaveAdministrador)
 	fmt.Println(strings.Repeat("*", 64))
 

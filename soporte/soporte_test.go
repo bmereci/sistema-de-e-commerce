@@ -9,13 +9,13 @@ import (
 
 func TestCicloDeTicket(t *testing.T) {
 	m := NuevaMesaAyuda()
-	if _, err := m.CrearTicket("1712345678", "consulta", "corto"); !errors.Is(err, ErrMensajeCorto) {
+	if _, err := m.CrearTicket("1104116081", "consulta", "corto"); !errors.Is(err, ErrMensajeCorto) {
 		t.Errorf("mensaje corto: se esperaba ErrMensajeCorto, llegó %v", err)
 	}
-	if _, err := m.CrearTicket("1712345678", "felicitación", "un mensaje suficientemente largo"); !errors.Is(err, ErrTipoInvalido) {
+	if _, err := m.CrearTicket("1104116081", "felicitación", "un mensaje suficientemente largo"); !errors.Is(err, ErrTipoInvalido) {
 		t.Errorf("tipo: se esperaba ErrTipoInvalido, llegó %v", err)
 	}
-	tk, err := m.CrearTicket("1712345678", "consulta", "¿Tienen proteína de vainilla?")
+	tk, err := m.CrearTicket("1104116081", "consulta", "¿Tienen proteína de vainilla?")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -39,7 +39,7 @@ func TestCicloDeTicket(t *testing.T) {
 func TestListarPorEstado(t *testing.T) {
 	m := NuevaMesaAyuda()
 	for _, msg := range []string{"primer mensaje largo", "segundo mensaje largo"} {
-		if _, err := m.CrearTicket("1712345678", "sugerencia", msg); err != nil {
+		if _, err := m.CrearTicket("1104116081", "sugerencia", msg); err != nil {
 			t.Fatal(err)
 		}
 	}

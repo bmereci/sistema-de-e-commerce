@@ -1,1 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FitMarket · Tienda del gimnasio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <!-- ============ CABECERA ============ -->
+  <header class="cabecera">
+    <div class="marca">FIT<span>MARKET</span></div>
+    <nav id="menu">
+      <button data-vista="tienda" class="activa">Tienda</button>
+      <button data-vista="carrito">Carrito <b id="contadorCarrito">0</b></button>
+      <button data-vista="pedidos" class="requiereSesion">Mis pedidos</button>
+      <button data-vista="membresia" class="requiereSesion">Membresía</button>
+      <button data-vista="soporte" class="requiereSesion">Soporte</button>
+      <button data-vista="cuenta" class="requiereSesion">Mi cuenta</button>
+      <button data-vista="admin">Administración</button>
+      <button data-vista="concurrencia">Concurrencia</button>
+    </nav>
+    <div id="zonaSesion"></div>
+  </header>
+
+  <main>
+    <!-- ============ TIENDA ============ -->
+    <section id="vista-tienda" class="vista visible">
+      <h1>Tienda</h1>
+      <div class="filtros">
+        <label>Categoría
+          <select id="filtroCategoria">
+            <option value="">Todas</option>
+            <option value="ropa">Ropa</option>
+            <option value="calzado">Calzado</option>
+            <option value="accesorios">Accesorios</option>
+          </select>
+        </label>
+        <label>Precio máximo <input id="filtroPrecio" type="number" min="1" step="0.5" placeholder="sin límite"></label>
+        <button id="btnFiltrar" class="secundario">Filtrar</button>
+      </div>
+      <h2>Artículos</h2>
+      <div id="listaArticulos" class="rejilla"></div>
+      <h2>Suplementos</h2>
+      <div id="listaSuplementos" class="rejilla"></div>
+    </section>
+
+    <!-- ============ CARRITO ============ -->
+    <section id="vista-carrito" class="vista">
+      <h1>Carrito</h1>
+      <div id="contenidoCarrito"></div>
+      <form id="formPago" class="tarjeta oculto">
+        <h2>Confirmar compra</h2>
+        <p id="avisoSocio" class="nota"></p>
+        <div id="camposPago"></div>
+        <button type="submit">Pagar y confirmar pedido</button>
+      </form>
+    </section>
+
+    <!-- ============ PEDIDOS ============ -->
+    <section id="vista-pedidos" class="vista">
+      <h1>Mis pedidos</h1>
+      <div id="listaPedidos"></div>
+    </section>
+
+    <!-- ============ MEMBRESÍA ============ -->
+    <section id="vista-membresia" class="vista">
+      <h1>Membresía</h1>
+      <div id="estadoMembresia" class="tarjeta"></div>
+      <form id="formMembresia" class="tarjeta">
+        <h2 id="tituloMembresia">Suscribirme</h2>
+        <label>Plan <select id="planMembresia"></select></label>
+        <div id="camposPagoMembresia"></div>
+        <button type="submit" id="btnMembresia">Pagar membresía</button>
+      </form>
+    </section>
+
+    <!-- ============ SOPORTE ============ -->
+    <section id="vista-soporte" class="vista">
+      <h1>Soporte</h1>
+      <form id="formTicket" class="tarjeta">
+        <label>Tipo
+          <select id="tipoTicket">
+            <option value="consulta">Consulta</option>
+            <option value="queja">Queja</option>
+            <option value="sugerencia">Sugerencia</option>
+            <option value="reclamo">Reclamo</option>
+          </select>
+        </label>
+        <label>Mensaje <textarea id="mensajeTicket" rows="3" placeholder="Mínimo 10 caracteres"></textarea></label>
+        <button type="submit">Enviar ticket</button>
+      </form>
+      <div id="listaTickets"></div>
+    </section>
+
+    <!-- ============ CUENTA ============ -->
+    <section id="vista-cuenta" class="vista">
+      <h1>Mi cuenta</h1>
+      <div id="datosCuenta" class="tarjeta"></div>
+      <form id="formCorreo" class="tarjeta en-linea">
+        <label>Nuevo correo <input id="nuevoCorreo" type="email"></label>
+        <button type="submit" class="secundario">Actualizar correo</button>
+      </form>
+      <h2>Historial de pagos</h2>
+      <div id="listaPagos"></div>
+    </section>
+
+    <!-- ============ ADMINISTRACIÓN ============ -->
+    <section id="vista-admin" class="vista">
+      <h1>Administración</h1>
+      <form id="formClaveAdmin" class="tarjeta en-linea">
+        <label>Clave de administración <input id="claveAdmin" type="password" placeholder="admin123"></label>
+        <button type="submit">Entrar</button>
+      </form>
+      <div id="panelAdmin" class="oculto">
+        <div class="en-linea">
+          <button id="btnReporte">Generar reporte concurrente</button>
+          <span class="nota">Cada sección se calcula en su propia goroutine</span>
+        </div>
+        <div id="reporte" class="rejilla"></div>
+
+        <h2>Pedidos</h2>
+        <div id="adminPedidos"></div>
+
+        <h2>Tickets de soporte</h2>
+        <div id="adminTickets"></div>
+
+        <h2>Agregar artículo</h2>
+        <form id="formArticulo" class="tarjeta en-linea">
+          <input id="artCodigo" placeholder="Código (R004)">
+          <input id="artNombre" placeholder="Nombre">
+          <select id="artCategoria"><option>ropa</option><option>calzado</option><option>accesorios</option></select>
+          <input id="artPrecio" type="number" step="0.01" placeholder="Precio">
+          <input id="artStock" type="number" placeholder="Stock">
+          <button type="submit">Agregar</button>
+        </form>
+
+        <h2>Suplementos por vencer (60 días)</h2>
+        <div id="adminPorVencer"></div>
+      </div>
+    </section>
+
+    <!-- ============ CONCURRENCIA ============ -->
+    <section id="vista-concurrencia" class="vista">
+      <h1>Demostración de concurrencia</h1>
+      <p>Varios compradores intentan comprar <b>a la vez</b> el mismo artículo. El navegador envía todas las
+        confirmaciones en paralelo; el servidor atiende cada una en una goroutine distinta y el candado
+        <code>sync.RWMutex</code> impide vender más unidades de las que existen.</p>
+      <form id="formSimulacion" class="tarjeta en-linea">
+        <label>Artículo <select id="simProducto"></select></label>
+        <label>Compradores <input id="simClientes" type="number" value="20" min="2" max="100"></label>
+        <button type="submit">Lanzar compras simultáneas</button>
+        <button type="button" id="btnReponer" class="secundario">Reponer 5 unidades</button>
+      </form>
+      <div id="resultadoSimulacion"></div>
+      <h2>Estadísticas del servidor (contadores atómicos)</h2>
+      <div id="estadisticas" class="rejilla"></div>
+    </section>
+  </main>
+
+  <!-- ============ VENTANA DE INGRESO ============ -->
+  <dialog id="dialogoSesion">
+    <form method="dialog" class="pestanas">
+      <button value="login" id="tabLogin" class="activa">Iniciar sesión</button>
+      <button value="registro" id="tabRegistro">Registrarme</button>
+    </form>
+    <form id="formLogin">
+      <label>Correo <input id="loginCorreo" type="email" value="ana@correo.com"></label>
+      <label>Clave <input id="loginClave" type="password" value="clave123"></label>
+      <button type="submit">Ingresar</button>
+    </form>
+    <form id="formRegistro" class="oculto">
+      <label>Cédula <input id="regCedula" maxlength="10" placeholder="10 dígitos"></label>
+      <label>Nombre <input id="regNombre"></label>
+      <label>Correo <input id="regCorreo" type="email"></label>
+      <label>Clave <input id="regClave" type="password" placeholder="mínimo 6 caracteres"></label>
+      <button type="submit">Crear cuenta</button>
+    </form>
+    <button id="cerrarDialogo" class="enlace">Cerrar</button>
+  </dialog>
+
+  <div id="avisos"></div>
+  <script src="app.js"></script>
+</body>
+</html>
 

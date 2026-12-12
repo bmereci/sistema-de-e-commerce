@@ -194,6 +194,8 @@ func (p Pago) String() string {
 
 // Caja registra todos los pagos del sistema, en el orden en que ocurren.
 type Caja struct {
+	// SLICE: la caja es un registro histórico; los pagos se agregan al final
+	// (append) y el orden cronológico se conserva para el historial.
 	pagos    []*Pago
 	contador int // último número de comprobante usado
 }
@@ -263,3 +265,15 @@ func (c *Caja) PagosDeUsuario(cedula string) []*Pago {
 	return lista
 }
 
+// TotalCobrado suma los pagos que no fueron reembolsados y devuelve
+// también cuántos son. Lo usa el reporte de administración del sitio web.
+func (c *Caja) TotalCobrado() (float64, int) {
+	total, cantidad := 0.0, 0
+	for _, p := range c.pagos {
+		if !p.Reembolsado() {
+			total += p.Monto()
+			cantidad++
+		}
+	}
+	return math.Round(total*100) / 100, cantidad
+}

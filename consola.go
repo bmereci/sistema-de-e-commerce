@@ -16,7 +16,7 @@ import (
 
 // Consola agrupa todo lo necesario para leer datos desde la terminal.
 // Se usa bufio.Reader en lugar de fmt.Scan porque lee la línea completa,
-// incluso si tiene espacios (por ejemplo "juan perez").
+// incluso si tiene espacios (por ejemplo "Bryan Mereci").
 type Consola struct {
 	lector *bufio.Reader
 }

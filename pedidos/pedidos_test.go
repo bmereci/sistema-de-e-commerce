@@ -23,7 +23,7 @@ func escenario(t *testing.T, precio float64, stock int) (*GestorPedidos, *pagos.
 	if err != nil {
 		t.Fatal(err)
 	}
-	c, err := carrito.NuevoCarrito("1712345678")
+	c, err := carrito.NuevoCarrito("1104116081")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -59,7 +59,7 @@ func TestPagoRechazadoNoTocaElStock(t *testing.T) {
 	if !errors.As(err, &rechazo) {
 		t.Fatalf("se esperaba ErrorPagoRechazado, llegó %v", err)
 	}
-	if a.Stock() != 12 || c.EstaVacio() || len(caja.PagosDeUsuario("1712345678")) != 0 {
+	if a.Stock() != 12 || c.EstaVacio() || len(caja.PagosDeUsuario("1104116081")) != 0 {
 		t.Errorf("un pago rechazado cambió datos: stock=%d carritoVacío=%v", a.Stock(), c.EstaVacio())
 	}
 }

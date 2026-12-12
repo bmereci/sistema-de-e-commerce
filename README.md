@@ -254,6 +254,102 @@ No se usan paquetes de terceros; solo la biblioteca estándar de Go.
 | `time` | Fechas de vencimiento, membresías, pagos y pedidos. |
 | `math` | Redondear montos a centavos. |
 | `unicode` | Verificar que la cédula y la tarjeta tengan solo dígitos. |
+| `net/http` | (Etapa 2) Servidor web, rutas REST y cliente HTTP del simulador. |
+| `encoding/json` | (Etapa 2) Serializar y deserializar las solicitudes y respuestas. |
+| `sync`, `sync/atomic` | (Etapa 2) `RWMutex`, `WaitGroup` y contadores atómicos. |
+| `embed`, `io/fs` | (Etapa 2) Incluir el sitio web dentro del ejecutable. |
+| `context`, `os/signal`, `syscall` | (Etapa 2) Apagado ordenado con Ctrl+C. |
+| `flag`, `runtime`, `log` | (Etapa 2) Opciones de arranque, estadísticas y registro de peticiones. |
+| `testing`, `net/http/httptest` | (Etapa 2) Pruebas automatizadas. |
+
+## Cómo ejecutarlo
+
+Requisito: **Go 1.22 o superior**.
+
+```bash
+cd sistema-de-e-commerce
+go build ./...                            # comprueba que todos los paquetes compilan
+go run .                                  # sistema en la terminal (Etapa 1)
+go run . -web                             # sitio web en http://localhost:8080 (Etapa 2)
+go run . -web -puerto 9090 -latencia 0s   # otro puerto y sin latencia bancaria simulada
+go run . -simular -clientes 20            # (otra terminal) 20 compras simultáneas de A001
+go test -race ./...                       # todas las pruebas con detector de carreras
+go test -cover ./...                      # cobertura
+```
+
+- Cliente de prueba: `prueba1@correo.com` / `clave123`
+- Clave del panel de administración: `admin123`
+- Productos de ejemplo: R001 a R003, C001, A001 a A003 y S001 a S005 (S003 está vencido a propósito).
 
 
+## Sitio web
+
+| Sección | Qué permite |
+|---|---|
+| Tienda | Ver y filtrar artículos y suplementos; agregar al carrito. |
+| Carrito | Quitar productos, elegir método de pago y confirmar (10 % de descuento a socios). |
+| Mis pedidos | Historial y cancelación con reembolso. |
+| Membresía | Suscribirse, renovar, cambiar de plan y cancelar. |
+| Soporte | Crear tickets y ver respuestas. |
+| Mi cuenta | Datos, cambio de correo e historial de pagos. |
+| Administración | Reporte concurrente, pedidos, tickets, alta de artículos, suplementos por vencer. |
+| Concurrencia | N compras simultáneas del mismo artículo y estadísticas del servidor en vivo. |
+
+
+## Los 8 servicios web de las distintitas funcionalidades del aplicativo
+
+El sistema publica 35 servicios REST (tabla completa en
+[Servicios REST](#servicios-rest-json)). Estos 8 cubren una funcionalidad distinta
+cada uno; todos reciben y devuelven **JSON**:
+
+| # | Servicio | Funcionalidad | Paquete |
+|---|---|---|---|
+| 1 | `POST /api/usuarios` | Registrar un cliente | usuarios |
+| 2 | `GET /api/articulos?categoria=&precio_max=` | Consultar y filtrar el catálogo | catalogo |
+| 3 | `GET /api/suplementos?tipo=` | Consultar suplementos y su vencimiento | suplementos |
+| 4 | `POST /api/usuarios/{cedula}/carrito` | Agregar productos al carrito | carrito |
+| 5 | `POST /api/usuarios/{cedula}/pedidos` | Pagar y confirmar la compra | pedidos + pagos |
+| 6 | `POST /api/usuarios/{cedula}/suscripcion` | Contratar la membresía | suscripciones |
+| 7 | `POST /api/usuarios/{cedula}/tickets` | Enviar una consulta o reclamo | soporte |
+| 8 | `GET /api/admin/reporte` | Reporte del negocio calculado con goroutines | todos |
+
+## Servicios REST (JSON)
+
+| Método y ruta | Acción |
+|---|---|
+| `POST /api/usuarios` · `POST /api/login` | Registro e inicio de sesión |
+| `GET /api/usuarios/{cedula}` · `PUT …/correo` | Consultar cliente · cambiar correo |
+| `GET /api/articulos?categoria=&precio_max=` · `GET /api/articulos/{codigo}` | Catálogo |
+| `GET /api/suplementos?tipo=` · `GET /api/suplementos/{codigo}` | Suplementos |
+| `GET` · `POST /api/usuarios/{cedula}/carrito` · `DELETE …/carrito/{codigo}` | Carrito |
+| `POST` · `GET /api/usuarios/{cedula}/pedidos` · `DELETE …/pedidos/{id}` | Comprar, historial, cancelar |
+| `GET /api/usuarios/{cedula}/pagos` | Historial de pagos |
+| `GET /api/planes` · `GET`/`POST`/`DELETE …/suscripcion` · `POST …/suscripcion/renovar` · `PUT …/suscripcion/plan` | Membresía |
+| `POST` · `GET /api/usuarios/{cedula}/tickets` | Soporte |
+| `POST /api/admin/articulos` · `PUT …/{codigo}/precio` · `POST …/{codigo}/reponer` | Administración del catálogo |
+| `POST /api/admin/suplementos` · `GET …/suplementos/por-vencer?dias=` | Administración de suplementos |
+| `GET /api/admin/pedidos` · `PUT …/pedidos/{id}/estado` | Administración de pedidos |
+| `GET /api/admin/tickets?estado=` · `PUT …/{id}/respuesta` · `PUT …/{id}/cerrar` | Administración de tickets |
+| `GET /api/admin/reporte` | Reporte concurrente |
+| `GET /api/estadisticas` | Contadores atómicos del servidor |
+
+Ejemplo:
+
+```bash
+curl -X POST localhost:8080/api/usuarios/1712345678/carrito -d '{"codigo":"R001","cantidad":2}'
+curl -X POST localhost:8080/api/usuarios/1712345678/pedidos \
+     -d '{"metodo_pago":{"tipo":"transferencia","banco":"Pichincha","referencia":"778899"}}'
+```
+
+Los errores siempre llegan como `{"error": "mensaje"}` con su código:
+**400** dato no válido · **401** clave incorrecta · **402** pago rechazado ·
+**404** no existe · **409** conflicto (sin stock, vencido, repetido, transición inválida).
+
+## Serialización JSON
+
+Las clases mantienen sus campos privados, y `encoding/json` solo lee campos
+públicos; por eso `web_json.go` define **DTO** con etiquetas (`json:"codigo"`,
+`omitempty`) que se llenan con los getters. `json.Marshal` / `json.Unmarshal`
+en Go, `JSON.stringify` / `res.json()` en el navegador. El DTO de usuario no
+tiene clave: la clave nunca sale del servidor.
 

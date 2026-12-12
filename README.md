@@ -336,8 +336,8 @@ cada uno; todos reciben y devuelven **JSON**:
 Ejemplo:
 
 ```bash
-curl -X POST localhost:8080/api/usuarios/1712345678/carrito -d '{"codigo":"R001","cantidad":2}'
-curl -X POST localhost:8080/api/usuarios/1712345678/pedidos \
+curl -X POST localhost:8080/api/usuarios/1104116081/carrito -d '{"codigo":"R001","cantidad":2}'
+curl -X POST localhost:8080/api/usuarios/1104116081/pedidos \
      -d '{"metodo_pago":{"tipo":"transferencia","banco":"Pichincha","referencia":"778899"}}'
 ```
 

@@ -46,7 +46,7 @@ type ErrorValidacion struct {
 // Error devuelve el texto del error. Al tener este método,
 // ErrorValidacion cumple la interfaz error y se puede devolver como tal.
 func (e ErrorValidacion) Error() string {
-	return fmt.Sprintf("%s no válido: %s", e.Campo, e.Motivo)
+	return fmt.Sprintf("dato no válido (%s): %s", e.Campo, e.Motivo)
 }
 
 // =====================================================================
@@ -183,6 +183,9 @@ func validarClave(clave string) error {
 // un usuario de forma inmediata. El map es privado: solo se modifica
 // mediante los métodos de Registro.
 type Registro struct {
+	// Se usa un MAP (cédula → usuario) porque casi todas las operaciones buscan
+	// por cédula: con un map la búsqueda es directa (O(1)) y la cédula repetida
+	// se detecta con solo preguntar si la clave existe. No importa el orden.
 	usuarios map[string]*Usuario
 }
 

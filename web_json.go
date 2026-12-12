@@ -145,7 +145,7 @@ func coincide(err error, lista []error) bool {
 // ---------------------------------------------------------------------
 
 // metodoPagoJSON es lo que envía el cliente para pagar, por ejemplo:
-// {"tipo":"tarjeta","numero":"4111111111111111","titular":"Ana Pérez"}
+// {"tipo":"tarjeta","numero":"4111111111111111","titular":"Bryan Mereci"}
 type metodoPagoJSON struct {
 	Tipo       string `json:"tipo"`
 	Numero     string `json:"numero,omitempty"`

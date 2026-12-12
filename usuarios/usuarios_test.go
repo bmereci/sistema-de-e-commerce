@@ -70,7 +70,7 @@ func TestRegistroEIniciarSesion(t *testing.T) {
 
 func TestSettersYActualizarCorreo(t *testing.T) {
 	r := NuevoRegistro()
-	u, err := r.RegistrarUsuario("1104116080", "Bryan Mereci", "prueba1@correo.com", "clave123")
+	u, err := r.RegistrarUsuario("1104116081", "Bryan Mereci", "prueba1@correo.com", "clave123")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -83,7 +83,7 @@ func TestSettersYActualizarCorreo(t *testing.T) {
 	if err := u.SetClave("clave123", "nueva123"); err != nil || !u.VerificarClave("nueva123") {
 		t.Errorf("SetClave correcto falló: %v", err)
 	}
-	if err := r.ActualizarCorreo("1104116081", "ana.perez@correo.com"); err != nil {
+	if err := r.ActualizarCorreo("1104116081", "bryan.mereci@correo.com"); err != nil {
 		t.Fatalf("ActualizarCorreo: %v", err)
 	}
 	if u.Correo() != "bryan.mereci@correo.com" {

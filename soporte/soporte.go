@@ -20,7 +20,13 @@ const (
 	EstadoCerrado    = "cerrado"
 )
 
-// TiposValidos son los tipos de ticket que se aceptan.
+// EstadosTicket es un ARRAY de tamaño fijo [3]: un ticket solo puede estar
+// en uno de estos tres estados y esa cantidad nunca cambia, por eso se usa
+// un array y no un slice (que sirve para listas que crecen).
+var EstadosTicket = [3]string{EstadoAbierto, EstadoRespondido, EstadoCerrado}
+
+// TiposValidos son los tipos de ticket que se aceptan. Es un SLICE porque
+// el gimnasio podría agregar nuevos tipos en el futuro.
 var TiposValidos = []string{"consulta", "sugerencia", "queja", "reclamo"}
 
 // Errores del paquete.
@@ -112,6 +118,8 @@ func (t Ticket) String() string {
 
 // MesaAyuda registra todos los tickets en el orden en que llegan.
 type MesaAyuda struct {
+	// SLICE: los tickets se atienden y listan en orden de llegada (TCK-0001,
+	// TCK-0002...); el orden cronológico importa más que la búsqueda directa.
 	tickets  []*Ticket
 	contador int
 }
@@ -182,7 +190,7 @@ func (m *MesaAyuda) TicketsDeUsuario(cedula string) []*Ticket {
 // ListarPorEstado devuelve los tickets en un estado. Con texto vacío devuelve todos.
 func (m *MesaAyuda) ListarPorEstado(estado string) ([]*Ticket, error) {
 	estado = strings.ToLower(strings.TrimSpace(estado))
-	if estado != "" && estado != EstadoAbierto && estado != EstadoRespondido && estado != EstadoCerrado {
+	if estado != "" && !estadoValido(estado) {
 		return nil, fmt.Errorf("%w: %q", ErrEstadoInvalido, estado)
 	}
 	lista := []*Ticket{}
@@ -194,6 +202,16 @@ func (m *MesaAyuda) ListarPorEstado(estado string) ([]*Ticket, error) {
 	return lista, nil
 }
 
+// estadoValido recorre el array EstadosTicket buscando el estado.
+func estadoValido(estado string) bool {
+	for _, e := range EstadosTicket {
+		if e == estado {
+			return true
+		}
+	}
+	return false
+}
+
 // tipoValido revisa si el tipo está en la lista de tipos permitidos.
 func tipoValido(tipo string) bool {
 	for _, permitido := range TiposValidos {
@@ -203,4 +221,3 @@ func tipoValido(tipo string) bool {
 	}
 	return false
 }
-

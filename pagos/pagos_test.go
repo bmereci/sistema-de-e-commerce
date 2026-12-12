@@ -9,7 +9,7 @@ import (
 
 // TestMetodosDePago recorre los tres métodos como la interfaz MetodoPago.
 func TestMetodosDePago(t *testing.T) {
-	tarjeta, err := NuevaTarjeta("4111111111111111", "Ana Pérez")
+	tarjeta, err := NuevaTarjeta("4111111111111111", "Bryan Mereci")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -41,7 +41,7 @@ func TestMetodosDePago(t *testing.T) {
 }
 
 func TestValidacionesDeMetodos(t *testing.T) {
-	if _, err := NuevaTarjeta("1234", "Ana"); err == nil {
+	if _, err := NuevaTarjeta("1234", "Bryan"); err == nil {
 		t.Error("tarjeta de 4 dígitos: se esperaba error")
 	}
 	if _, err := NuevaTransferencia("Pichincha", "12"); err == nil {
@@ -51,17 +51,17 @@ func TestValidacionesDeMetodos(t *testing.T) {
 
 func TestCajaProcesarYReembolsar(t *testing.T) {
 	caja := NuevaCaja()
-	p, err := caja.ProcesarPago("1712345678", "pedido PED-0001", 37.005, Efectivo{})
+	p, err := caja.ProcesarPago("1104116081", "pedido PED-0001", 37.005, Efectivo{})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if p.ID() != "PAG-0001" || p.Monto() != 37.01 {
 		t.Errorf("id=%s monto=%.3f (se esperaba PAG-0001 y redondeo a centavos)", p.ID(), p.Monto())
 	}
-	if _, err := caja.ProcesarPago("1712345678", "x", 0, Efectivo{}); !errors.Is(err, ErrMontoInvalido) {
+	if _, err := caja.ProcesarPago("1104116081", "x", 0, Efectivo{}); !errors.Is(err, ErrMontoInvalido) {
 		t.Errorf("monto 0: se esperaba ErrMontoInvalido, llegó %v", err)
 	}
-	if _, err := caja.ProcesarPago("1712345678", "x", 10, nil); !errors.Is(err, ErrMetodoNulo) {
+	if _, err := caja.ProcesarPago("1104116081", "x", 10, nil); !errors.Is(err, ErrMetodoNulo) {
 		t.Errorf("método nil: se esperaba ErrMetodoNulo, llegó %v", err)
 	}
 	if err := caja.ReembolsarPago(p.ID()); err != nil {

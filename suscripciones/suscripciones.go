@@ -183,6 +183,8 @@ func (s Suscripcion) String() string {
 // Gestor administra las suscripciones, indexadas por cédula, y cobra cada
 // alta o renovación con la Caja del paquete pagos.
 type Gestor struct {
+	// MAP (cédula → suscripción): cada cliente tiene como máximo UNA membresía,
+	// así que la cédula es una clave natural y la consulta es directa.
 	suscripciones map[string]*Suscripcion
 	caja          *pagos.Caja
 }
@@ -271,3 +273,14 @@ func (g *Gestor) EsSocioActivo(cedula string) bool {
 	return existe && s.EstaActiva()
 }
 
+// SociosActivos cuenta cuántos clientes tienen la membresía vigente.
+// Lo usa el reporte de administración del sitio web.
+func (g *Gestor) SociosActivos() int {
+	total := 0
+	for _, s := range g.suscripciones {
+		if s.EstaActiva() {
+			total++
+		}
+	}
+	return total
+}

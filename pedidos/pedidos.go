@@ -31,6 +31,8 @@ const (
 const PorcentajeDescuentoSocio = 10.0
 
 // transiciones indica a qué estados se puede pasar desde cada estado.
+// Es un MAP de estado → lista (slice) de estados permitidos: la regla se
+// consulta con transiciones[actual] sin escribir una cadena de if.
 // Un pedido solo avanza (pagado → enviado → entregado) o se cancela
 // mientras todavía no ha sido enviado.
 var transiciones = map[string][]string{
@@ -80,8 +82,9 @@ func (l Linea) Subtotal() float64 { return l.precio * float64(l.cantidad) }
 
 // Pedido es una compra confirmada.
 type Pedido struct {
-	id        string
-	cedula    string
+	id     string
+	cedula string
+	// SLICE: las líneas de un pedido son una lista fija y ordenada (copia del carrito).
 	lineas    []Linea
 	subtotal  float64
 	descuento float64
@@ -154,6 +157,8 @@ func (p Pedido) String() string {
 // GestorPedidos crea y administra los pedidos. Usa la Caja del paquete
 // pagos para cobrar y reembolsar.
 type GestorPedidos struct {
+	// SLICE: los pedidos se guardan en orden de creación (PED-0001, PED-0002...)
+	// para mostrar historiales cronológicos; son pocos y recorrerlos es rápido.
 	pedidos  []*Pedido
 	contador int
 	caja     *pagos.Caja

@@ -100,7 +100,7 @@ func TestAceptacionHU05CambiarMetodoDePago(t *testing.T) {
 	// DADO un carrito de $585
 	pedir(t, api, "POST", base+"/carrito", map[string]any{"codigo": "C001", "cantidad": 9}, nil, 200)
 	// CUANDO pago con tarjeta (límite $500)
-	tarjeta := map[string]string{"tipo": "tarjeta", "numero": "4111111111111111", "titular": "Ana Pérez"}
+	tarjeta := map[string]string{"tipo": "tarjeta", "numero": "4111111111111111", "titular": "Bryan Mereci"}
 	pedir(t, api, "POST", base+"/pedidos", map[string]any{"metodo_pago": tarjeta}, nil, 402)
 	// ENTONCES mi carrito sigue intacto y puedo pagar por transferencia
 	var c carritoJSON
@@ -115,7 +115,7 @@ func TestAceptacionHU05CambiarMetodoDePago(t *testing.T) {
 // HU-06: Como administrador quiero hacer avanzar los pedidos hasta entregados.
 func TestAceptacionHU06GestionDePedidos(t *testing.T) {
 	api := nuevoServidorDePrueba(t)
-	base := "/api/usuarios/" + cedulaAna
+	base := "/api/usuarios/" + cedulaBryan
 	pedir(t, api, "POST", base+"/carrito", map[string]any{"codigo": "A002", "cantidad": 1}, nil, 200)
 	var p pedidoJSON
 	pedir(t, api, "POST", base+"/pedidos", map[string]any{"metodo_pago": map[string]string{"tipo": "efectivo"}}, &p, 201)
@@ -141,7 +141,7 @@ func TestAceptacionHU06GestionDePedidos(t *testing.T) {
 // HU-07: Como cliente quiero enviar un ticket y ver la respuesta del gimnasio.
 func TestAceptacionHU07Soporte(t *testing.T) {
 	api := nuevoServidorDePrueba(t)
-	base := "/api/usuarios/" + cedulaAna
+	base := "/api/usuarios/" + cedulaBryan
 	var tk ticketJSON
 	pedir(t, api, "POST", base+"/tickets", map[string]string{"tipo": "consulta", "mensaje": "¿Cuándo llega la creatina?"}, &tk, 201)
 	codigo, err := enviarComoAdmin(api, "PUT", "/api/admin/tickets/"+tk.ID+"/respuesta", map[string]string{"respuesta": "El lunes"}, &tk)
